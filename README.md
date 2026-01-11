@@ -18,11 +18,11 @@ Como esse é um projeto FullStack, você irá exercitar três áreas diferentes:
 
 ### Back-end
 
-[Descrição e Requisitos](https://www.notion.so/Descri-o-e-Requisitos-1a8395da577080459f99c0f00b09bd0b?pvs=21)
+[Descrição e Requisitos](./docs/desafio-backend.md)
 
 ### Front-end
 
-[Descrição e Requisitos](https://www.notion.so/Descri-o-e-Requisitos-1a8395da5770802bbe18d2f282b190a0?pvs=21)
+[Descrição e Requisitos](./docs/desafio-frontend.md)
 
 ---
 

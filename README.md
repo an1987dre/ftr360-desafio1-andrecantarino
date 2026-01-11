@@ -3,17 +3,6 @@ Faculdade de Tecnologia Rocketseat | Pós Tech Developer 360 | Desafio 01
 
 # Desafio Fase 1 - Brev.ly
 
-## Introdução
-
-Faaaaaaala, dev! Parabéns por chegar até aqui! 💜
-Agora é hora de reforçar os conceitos que você aprendeu até aqui colocando a mão na massa!
-
-Este é o momento de transformar conhecimento em ação, desenvolvendo um projeto que vai consolidar suas habilidades e te preparar um pouco mais para os desafios reais!
-
-Vamos lá? Bora por a mão na massa 🚀
-
----
-
 ## Descrição do desafio
 
 Vamos desenvolver uma aplicação FullStack de encurtador de URL: o **Brev.ly**! 

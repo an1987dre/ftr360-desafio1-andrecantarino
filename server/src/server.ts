@@ -21,7 +21,7 @@ const createLinkBody = z.object({
     .string()
     .min(3)
     .max(40)
-    .regex(/^[a-zA-Z0-9_-]+$/, 'shortCode must be alphanumeric, dash or underscore')
+    .regex(/^[a-zA-Z0-9]+$/, 'shortCode must be alphanumeric, dash or underscore')
 })
 
 app.post('/links', async (request, reply) => {

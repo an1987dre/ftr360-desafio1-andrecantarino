@@ -250,6 +250,66 @@ body {
   text-decoration: underline;
 }
 
+/* Not found page */
+.nf-wrap {
+  min-height: calc(100vh - 120px);
+  display: grid;
+  place-items: center;
+}
+.nf-card {
+  width: min(760px, 92vw);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 56px 32px 44px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.nf-404 {
+  margin: 0 0 10px 0;
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 1;
+  color: #0f172a;
+  text-shadow: -3px 0 #3b5bdb, 3px 0 #ef4444;
+}
+.nf-title {
+  margin: 0 0 10px 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+.nf-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.nf-link {
+  color: #3949ab;
+  text-decoration: underline;
+}
+
+.nf-back {
+  margin-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .nf-card {
+    padding: 28px 18px;
+    border-radius: 14px;
+  }
+  .nf-404 {
+    font-size: 72px;
+  }
+  .nf-title {
+    font-size: 20px;
+  }
+  .nf-text {
+    font-size: 13px;
+  }
+  .nf-back {
+    display: none;
+  }
+}
 @media (max-width: 480px) {
   .redirect-card {
     padding: 28px 18px;

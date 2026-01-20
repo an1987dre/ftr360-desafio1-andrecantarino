@@ -22,10 +22,35 @@ export default function Home() {
     defaultValues: { originalUrl: '', shortCode: '' }
   })
 
-  const listQuery = useQuery({
-    queryKey: ['links', page],
-    queryFn: () => api<Paginated<LinkType>>(`/links?page=${page}&limit=20`)
-  })
+  const listQuery = {
+    isLoading: false,
+    isError: false,
+    data: {
+      data: [
+        {
+          id: 1,
+          originalUrl: "https://globo.com",
+          shortCode: "iLcI",
+          accessCount: 0,
+          createdAt: "2026-01-19T16:18:34.521Z"
+        },
+        {
+          id: 2,
+          originalUrl: "https://google.com",
+          shortCode: "iLcI",
+          accessCount: 0,
+          createdAt: "2026-01-19T16:18:34.521Z"
+        }
+      ],
+      page: 1,
+      limit: 20
+    }
+  }
+
+  // const listQuery = useQuery({
+  //   queryKey: ['links', page],
+  //   queryFn: () => api<Paginated<LinkType>>(`/links?page=${page}&limit=20`)
+  // })
 
   const createMutation = useMutation({
     mutationFn: (data: FormValues) => api<LinkType>('/links', { method: 'POST', body: JSON.stringify(data) }),
@@ -46,63 +71,106 @@ export default function Home() {
   }
 
   return (
-    <div>
-      <section style={{ marginBottom: 24 }}>
-        <h2 style={{ marginTop: 0 }}>Cadastrar link</h2>
-        <form onSubmit={handleSubmit((data) => createMutation.mutate(data))} style={{ display: 'grid', gap: 8, maxWidth: 640 }}>
-          <input placeholder="URL original" {...register('originalUrl')} />
-          {formState.errors.originalUrl && <small style={{ color: 'crimson' }}>{formState.errors.originalUrl.message}</small>}
-          <input placeholder="Encurtamento (ex: meu-link)" {...register('shortCode')} />
-          {formState.errors.shortCode && <small style={{ color: 'crimson' }}>{formState.errors.shortCode.message}</small>}
-          <button type="submit" disabled={createMutation.isPending}>
-            {createMutation.isPending ? 'Cadastrando...' : 'Cadastrar'}
+    <div className="grid">
+      <section className="card">
+        <h2 className="card-title">Novo link</h2>
+        <form className="form" onSubmit={handleSubmit((data) => createMutation.mutate(data))}>
+          <div>
+            <label className="label">LINK ORIGINAL</label>
+            <input className="input" placeholder="www.exemplo.com.br" {...register('originalUrl')} />
+            {formState.errors.originalUrl && <small style={{ color: 'crimson' }}>{formState.errors.originalUrl.message}</small>}
+          </div>
+
+          <div>
+            <label className="label">LINK ENCURTADO</label>
+            <div className="input-with-prefix">
+              <span className="prefix">brev.ly/</span>
+              <input className="input input-prefixed" placeholder="" {...register('shortCode')} />
+            </div>
+            {formState.errors.shortCode && <small style={{ color: 'crimson' }}>{formState.errors.shortCode.message}</small>}
+          </div>
+
+          <button className="button" type="submit" disabled={createMutation.isPending}>
+            {createMutation.isPending ? 'Salvando...' : 'Salvar link'}
           </button>
           {createMutation.isError && <small style={{ color: 'crimson' }}>{(createMutation.error as Error)?.message}</small>}
         </form>
       </section>
 
-      <section style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <h2 style={{ marginTop: 0 }}>Links cadastrados</h2>
-        <button onClick={exportCsv}>Exportar CSV</button>
-      </section>
-
-      {listQuery.isLoading ? (
-        <p>Carregando...</p>
-      ) : listQuery.isError ? (
-        <p style={{ color: 'crimson' }}>{(listQuery.error as Error).message}</p>
-      ) : listQuery.data?.data?.length ? (
-        <div style={{ display: 'grid', gap: 8 }}>
-          {listQuery.data.data.map((l) => (
-            <div key={l.id} style={{ border: '1px solid #ddd', borderRadius: 8, padding: 12, display: 'grid', gap: 4 }}>
-              <div>
-                <strong>{l.shortCode}</strong> — {l.originalUrl}
-              </div>
-              <div style={{ color: '#666', fontSize: 12 }}>
-                Acessos: {l.accessCount} • Criado em {new Date(l.createdAt).toLocaleString()}
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => navigator.clipboard.writeText(`${import.meta.env.VITE_FRONTEND_URL || window.location.origin}/${l.shortCode}`)}>
-                  Copiar link curto
-                </button>
-                <button onClick={() => deleteMutation.mutate(l.shortCode)} disabled={deleteMutation.isPending}>
-                  {deleteMutation.isPending ? 'Removendo...' : 'Remover'}
-                </button>
-              </div>
-            </div>
-          ))}
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-              Anterior
-            </button>
-            <span>Página {page}</span>
-            <button disabled={(listQuery.data?.data?.length || 0) < 20} onClick={() => setPage((p) => p + 1)}>
-              Próxima
-            </button>
-          </div>
+      <section className="card">
+        <div className="card-header">
+          <h2 className="card-title" style={{ margin: 0 }}>Meus links</h2>
+          <button className="button-ghost" type="button" onClick={exportCsv}>Baixar CSV</button>
         </div>
-      ) : (
-        <p>Nenhum link cadastrado ainda.</p>
-      )}
+
+        {listQuery.isLoading ? (
+          <div className="empty"><div className="empty-inner">Carregando...</div></div>
+        ) : listQuery.isError ? (
+          <div className="empty"><div className="empty-inner" style={{ color: 'crimson' }}>{(listQuery.error as Error).message}</div></div>
+        ) : listQuery.data?.data?.length ? (
+          <div className="link-list">
+            {listQuery.data.data.map((l) => (
+              <div key={l.id} className="link-row">
+                <div className="link-left">
+                  <a
+                    className="link-title"
+                    href={`${import.meta.env.VITE_FRONTEND_URL || window.location.origin}/${l.shortCode}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    brev.ly/{l.shortCode}
+                  </a>
+                  <div className="link-subtitle">{l.originalUrl}</div>
+                </div>
+                <div className="link-right">
+                  <span>{l.accessCount} acessos</span>
+                  <button
+                    title="Copiar link"
+                    className="btn-icon"
+                    onClick={() => navigator.clipboard.writeText(`${import.meta.env.VITE_FRONTEND_URL || window.location.origin}/${l.shortCode}`)}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M8 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M6 16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  </button>
+                  <button
+                    title="Remover"
+                    className="btn-icon"
+                    onClick={() => deleteMutation.mutate(l.shortCode)}
+                    disabled={deleteMutation.isPending}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ))}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
+              <button className="button-ghost" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                Anterior
+              </button>
+              <span style={{ color: 'var(--muted)', fontSize: 14 }}>Página {page}</span>
+              <button className="button-ghost" disabled={(listQuery.data?.data?.length || 0) < 20} onClick={() => setPage((p) => p + 1)}>
+                Próxima
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="empty">
+            <div className="empty-inner">
+              <div className="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10.59 13.41a1.996 1.996 0 0 0 2.82 0l3.18-3.18a2 2 0 1 0-2.83-2.83l-.88.88" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M13.41 10.59a1.996 1.996 0 0 0-2.82 0l-3.18 3.18a2 2 0 1 0 2.83 2.83l.88-.88" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--muted)' }}>AINDA NÃO EXISTEM LINKS CADASTRADOS</div>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

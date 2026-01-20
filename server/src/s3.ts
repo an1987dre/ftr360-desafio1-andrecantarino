@@ -1,4 +1,4 @@
-import { env } from './env'
+import { env } from './env.js'
 
 export async function uploadCsvToObjectStorage(params: {
   key: string

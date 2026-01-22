@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, Link as LinkType } from '../api/client'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import ConfirmDialog from '../components/ConfirmDialog'
 
 const schema = z.object({
   originalUrl: z.string().url('Informe uma URL válida'),
@@ -13,56 +14,47 @@ type FormValues = z.infer<typeof schema>
 
 type Paginated<T> = { data: T[]; page: number; limit: number }
 
+function generateShortCode(length = 10) {
+  const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  let out = ''
+  for (let i = 0; i < length; i++) {
+    out += alphabet[Math.floor(Math.random() * alphabet.length)]
+  }
+  return out
+}
+
 export default function Home() {
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
+  const initialShortCode = useMemo(() => generateShortCode(), [])
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [codeToDelete, setCodeToDelete] = useState<string | null>(null)
 
   const { register, handleSubmit, reset, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { originalUrl: '', shortCode: '' }
+    defaultValues: { originalUrl: '', shortCode: initialShortCode }
   })
 
-  const listQuery = {
-    isLoading: false,
-    isError: false,
-    data: {
-      data: [
-        {
-          id: 1,
-          originalUrl: "https://globo.com",
-          shortCode: "iLcI",
-          accessCount: 0,
-          createdAt: "2026-01-19T16:18:34.521Z"
-        },
-        {
-          id: 2,
-          originalUrl: "https://google.com",
-          shortCode: "iLcI",
-          accessCount: 0,
-          createdAt: "2026-01-19T16:18:34.521Z"
-        }
-      ],
-      page: 1,
-      limit: 20
-    }
-  }
-
-  // const listQuery = useQuery({
-  //   queryKey: ['links', page],
-  //   queryFn: () => api<Paginated<LinkType>>(`/links?page=${page}&limit=20`)
-  // })
+  const listQuery = useQuery({
+    queryKey: ['links', page],
+    queryFn: () => api<Paginated<LinkType>>(`/links?page=${page}&limit=20`)
+  })
 
   const createMutation = useMutation({
     mutationFn: (data: FormValues) => api<LinkType>('/links', { method: 'POST', body: JSON.stringify(data) }),
     onSuccess: () => {
-      reset()
+      reset({ originalUrl: '', shortCode: generateShortCode() })
       qc.invalidateQueries({ queryKey: ['links'] })
     }
   })
 
   const deleteMutation = useMutation({
     mutationFn: (shortCode: string) => api<void>(`/links/${shortCode}`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['links'] })
+    onSuccess: () => {
+      setConfirmOpen(false)
+      setCodeToDelete(null)
+      qc.invalidateQueries({ queryKey: ['links'] })
+    }
   })
 
   const exportCsv = async () => {
@@ -71,7 +63,8 @@ export default function Home() {
   }
 
   return (
-    <div className="grid">
+    <div className="page">
+      <div className="grid">
       <section className="card">
         <h2 className="card-title">Novo link</h2>
         <form className="form" onSubmit={handleSubmit((data) => createMutation.mutate(data))}>
@@ -137,8 +130,10 @@ export default function Home() {
                   <button
                     title="Remover"
                     className="btn-icon"
-                    onClick={() => deleteMutation.mutate(l.shortCode)}
-                    disabled={deleteMutation.isPending}
+                    onClick={() => {
+                      setCodeToDelete(l.shortCode)
+                      setConfirmOpen(true)
+                    }}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -171,6 +166,25 @@ export default function Home() {
           </div>
         )}
       </section>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Remover link?"
+        confirming={deleteMutation.isPending}
+        onClose={() => {
+          if (deleteMutation.isPending) return
+          setConfirmOpen(false)
+          setCodeToDelete(null)
+        }}
+        onConfirm={() => {
+          if (!codeToDelete) return
+          deleteMutation.mutate(codeToDelete)
+        }}
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+      >
+        Esta ação não pode ser desfeita. Deseja continuar?
+      </ConfirmDialog>
+      </div>
     </div>
   )
 }

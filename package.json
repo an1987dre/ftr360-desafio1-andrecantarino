@@ -1,0 +1,14 @@
+{
+  "name": "brevly-root",
+  "private": true,
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "server:build": "docker compose build server",
+    "server:up": "docker compose up -d server",
+    "server:logs": "docker compose logs -f server",
+    "server:rebuild": "docker compose build --no-cache server && docker compose up -d server",
+    "server:migrate": "docker compose run --rm server node dist/db/migrate.js",
+    "server:down": "docker compose down"
+  }
+}
+

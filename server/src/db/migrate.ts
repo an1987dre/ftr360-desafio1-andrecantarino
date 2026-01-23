@@ -1,4 +1,4 @@
-import { pool } from './drizzle'
+import { pool } from './drizzle.js'
 
 async function migrate() {
   // Minimal migration to satisfy challenge requirement

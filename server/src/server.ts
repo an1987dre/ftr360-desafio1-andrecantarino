@@ -1,11 +1,11 @@
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
-import { env } from './env'
-import { db } from './db/drizzle'
-import { links } from './db/schema'
+import { env } from './env.js'
+import { db } from './db/drizzle.js'
+import { links } from './db/schema.js'
 import { and, asc, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { uploadCsvToObjectStorage } from './s3'
+import { uploadCsvToObjectStorage } from './s3.js'
 import crypto from 'node:crypto'
 
 const app = Fastify({ logger: true })
@@ -21,7 +21,7 @@ const createLinkBody = z.object({
     .string()
     .min(3)
     .max(40)
-    .regex(/^[a-zA-Z0-9]+$/, 'shortCode must be alphanumeric, dash or underscore')
+    .regex(/^[a-zA-Z0-9_-]+$/, 'shortCode must be alphanumeric, dash or underscore')
 })
 
 app.post('/links', async (request, reply) => {

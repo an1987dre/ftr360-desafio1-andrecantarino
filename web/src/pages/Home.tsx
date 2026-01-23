@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, Link as LinkType } from '../api/client'
 import { useMemo, useState } from 'react'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Snackbar from '../components/Snackbar'
 
 const schema = z.object({
   originalUrl: z.string().url('Informe uma URL válida'),
@@ -29,6 +30,11 @@ export default function Home() {
   const initialShortCode = useMemo(() => generateShortCode(), [])
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [codeToDelete, setCodeToDelete] = useState<string | null>(null)
+  const [snack, setSnack] = useState<{ message: string; type?: 'success' | 'error' } | null>(null)
+  function showSnack(message: string, type: 'success' | 'error' = 'success') {
+    setSnack({ message, type })
+    window.setTimeout(() => setSnack(null), 5000)
+  }
 
   const { register, handleSubmit, reset, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -45,6 +51,10 @@ export default function Home() {
     onSuccess: () => {
       reset({ originalUrl: '', shortCode: generateShortCode() })
       qc.invalidateQueries({ queryKey: ['links'] })
+      showSnack('Link criado com sucesso!')
+    },
+    onError: (err: unknown) => {
+      showSnack((err as Error)?.message ?? 'Erro ao criar link', 'error')
     }
   })
 
@@ -54,12 +64,21 @@ export default function Home() {
       setConfirmOpen(false)
       setCodeToDelete(null)
       qc.invalidateQueries({ queryKey: ['links'] })
+      showSnack('Link removido com sucesso!')
+    },
+    onError: (err: unknown) => {
+      showSnack((err as Error)?.message ?? 'Erro ao remover link', 'error')
     }
   })
 
   const exportCsv = async () => {
-    const res = await api<{ url: string }>('/export/csv')
-    window.open(res.url, '_blank')
+    try {
+      const res = await api<{ url: string }>('/export/csv')
+      window.open(res.url, '_blank')
+      showSnack('CSV gerado com sucesso!')
+    } catch (err) {
+      showSnack((err as Error)?.message ?? 'Erro ao gerar CSV', 'error')
+    }
   }
 
   return (
@@ -184,6 +203,12 @@ export default function Home() {
       >
         Esta ação não pode ser desfeita. Deseja continuar?
       </ConfirmDialog>
+      <Snackbar
+        open={!!snack}
+        message={snack?.message || ''}
+        type={snack?.type || 'success'}
+        onClose={() => setSnack(null)}
+      />
       </div>
     </div>
   )

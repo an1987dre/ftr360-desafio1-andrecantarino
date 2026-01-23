@@ -259,6 +259,38 @@ body {
   cursor: pointer;
 }
 
+/* Snackbar */
+.snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+.snackbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 280px;
+  max-width: 92vw;
+  padding: 12px 14px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  color: #0f172a;
+  border: 1px solid var(--border);
+  background: #f0fdf4; /* success base */
+}
+.snackbar-error {
+  background: #fef2f2;
+}
+.snackbar-close {
+  margin-left: 8px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
 /* Redirect page */
 .redirect-wrap {
   min-height: calc(100vh - 120px);

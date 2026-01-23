@@ -143,6 +143,23 @@ app.get('/export/csv', async (request, reply) => {
     page++
   }
 
+  // Fallback local: se não houver AWS configurado ou se ?download=1, retorna o CSV diretamente
+  const q = request.query as { download?: string; useS3?: string } | undefined
+  const wantsDownload = q?.download === '1' || q?.download === 'true'
+  const useS3 = q?.useS3 === '1' || q?.useS3 === 'true'
+  const hasAws =
+    Boolean(env.AWS_S3_BUCKET) &&
+    Boolean(env.AWS_ACCESS_KEY_ID) &&
+    Boolean(env.AWS_SECRET_ACCESS_KEY)
+
+  // Default local in dev: only upload to S3 when explicitly requested via ?useS3=1
+  if (wantsDownload || !hasAws || !useS3) {
+    reply
+      .header('Content-Type', 'text/csv; charset=utf-8')
+      .header('Content-Disposition', `attachment; filename="links-${new Date().toISOString().slice(0,10)}.csv"`)
+    return reply.send(csvContent)
+  }
+
   const key = `exports/links-${crypto.randomUUID()}.csv`
   try {
     const publicUrl = await uploadCsvToObjectStorage({

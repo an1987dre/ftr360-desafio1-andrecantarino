@@ -1,4 +1,4 @@
-const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3333'
+export const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3333'
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${backendUrl}${path}`, {

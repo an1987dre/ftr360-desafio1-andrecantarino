@@ -133,6 +133,11 @@ curl -OJ "http://localhost:3333/export/csv"
 
 Pré-requisitos: Docker e Docker Compose.
 
+Requisitos de versões (ambiente local):
+- Node.js 20.x LTS (recomendado)
+- npm 10+ (ou pnpm/yarn equivalentes)
+- Docker 24+ e Docker Compose
+
 1) Subir Postgres e API
 ```bash
 npm run db:up
@@ -185,6 +190,19 @@ VITE_BACKEND_URL=http://localhost:3333
 ```
 
 ### Templates / Páginas
-- Home (`/`): formulário (originalUrl, shortCode), lista, copiar/remover, baixar CSV, snackbar e modal de confirmação.
-- Redirect (`/:shortCode`): card “Redirecionando…” com link de fallback.
-- Not Found (`*`): card “404 — Link não encontrado”.
+- Home (`/`)
+  - Formulário (originalUrl, shortCode com sugestão automática), lista com copiar/remover (modal de confirmação), paginação, botão “Baixar CSV” e snackbar (5s).
+  - Desktop:
+    ![Home Desktop](./docs/ftr360-desafio1-andrecantarino-home-desktop.png)
+  - Mobile:
+    ![Home Mobile](./docs/ftr360-desafio1-andrecantarino-home-mobile.png)
+
+- Redirect (`/:shortCode`)
+  - Card “Redirecionando…” centralizado com link de fallback “Acesse aqui”.
+  - Desktop:
+    ![Redirect Desktop](./docs/ftr360-desafio1-andrecantarino-redirect-desktop.png)
+  - Mobile:
+    ![Redirect Mobile](./docs/ftr360-desafio1-andrecantarino-redirect-mobile.png)
+
+- Not Found (`*`)
+  - Card “404 — Link não encontrado” com link para a Home.

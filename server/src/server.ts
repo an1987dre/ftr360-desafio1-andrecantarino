@@ -7,6 +7,11 @@ import { and, asc, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { uploadCsvToObjectStorage } from './s3.js'
 import crypto from 'node:crypto'
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 const app = Fastify({ logger: true })
 
@@ -143,21 +148,33 @@ app.get('/export/csv', async (request, reply) => {
     page++
   }
 
-  // Fallback local: se não houver AWS configurado ou se ?download=1, retorna o CSV diretamente
-  const q = request.query as { download?: string; useS3?: string } | undefined
-  const wantsDownload = q?.download === '1' || q?.download === 'true'
+  // Caminho local para salvar o CSV
+  // Save under server/src/uploads regardless of dev (src) or build (dist) runtime
+  const dirName = path.basename(path.resolve(__dirname))
+  const uploadsDir =
+    dirName === 'dist'
+      ? path.resolve(__dirname, '../src/uploads')
+      : path.resolve(__dirname, './uploads')
+  const date = new Date()
+  const fileName = `${date.toISOString().slice(0, 10)}-${date.getTime()}.csv`
+  const filePath = path.join(uploadsDir, fileName)
+
+  await fs.mkdir(uploadsDir, { recursive: true })
+  await fs.writeFile(filePath, csvContent, 'utf8')
+
+  // Fallback local por padrão; só envia para S3 se explicitamente solicitado
+  const q = request.query as { useS3?: string } | undefined
   const useS3 = q?.useS3 === '1' || q?.useS3 === 'true'
   const hasAws =
     Boolean(env.AWS_S3_BUCKET) &&
     Boolean(env.AWS_ACCESS_KEY_ID) &&
     Boolean(env.AWS_SECRET_ACCESS_KEY)
 
-  // Default local in dev: only upload to S3 when explicitly requested via ?useS3=1
-  if (wantsDownload || !hasAws || !useS3) {
-    reply
-      .header('Content-Type', 'text/csv; charset=utf-8')
-      .header('Content-Disposition', `attachment; filename="links-${new Date().toISOString().slice(0,10)}.csv"`)
-    return reply.send(csvContent)
+  if (!hasAws || !useS3) {
+    reply.header('Content-Type', 'text/csv; charset=utf-8')
+    reply.header('Content-Disposition', `attachment; filename="${fileName}"`)
+    const stream = (await import('node:fs')).createReadStream(filePath)
+    return reply.send(stream)
   }
 
   const key = `exports/links-${crypto.randomUUID()}.csv`

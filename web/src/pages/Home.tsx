@@ -73,7 +73,7 @@ export default function Home() {
   })
 
   const exportCsv = async () => {
-    window.open(`${backendUrl}/export/csv?download=1`, '_blank')
+    window.open(`${backendUrl}/export/csv`, '_blank')
     showSnack('CSV gerado com sucesso!')
   }
 

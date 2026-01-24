@@ -61,7 +61,8 @@ app.get('/links', async (request, reply) => {
   const query = z
     .object({
       page: z.coerce.number().int().min(1).default(1),
-      limit: z.coerce.number().int().min(1).max(100).default(20),
+      // Força paginação de 5 itens por página
+      limit: z.coerce.number().int().min(5).max(5).default(5),
       order: z.enum(['asc', 'desc']).default('desc')
     })
     .parse(request.query)
@@ -173,8 +174,8 @@ app.get('/export/csv', async (request, reply) => {
   if (!hasAws || !useS3) {
     reply.header('Content-Type', 'text/csv; charset=utf-8')
     reply.header('Content-Disposition', `attachment; filename="${fileName}"`)
-    const stream = (await import('node:fs')).createReadStream(filePath)
-    return reply.send(stream)
+    // Evita erros de leitura em ambientes sem volume montado: envia o conteúdo já gerado
+    return reply.send(csvContent)
   }
 
   const key = `exports/links-${crypto.randomUUID()}.csv`

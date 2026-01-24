@@ -44,7 +44,7 @@ export default function Home() {
 
   const listQuery = useQuery({
     queryKey: ['links', page],
-    queryFn: () => api<Paginated<LinkType>>(`/links?page=${page}&limit=20`)
+    queryFn: () => api<Paginated<LinkType>>(`/links?page=${page}&limit=5`)
   })
 
   const createMutation = useMutation({
@@ -162,7 +162,7 @@ export default function Home() {
                 Anterior
               </button>
               <span style={{ color: 'var(--muted)', fontSize: 14 }}>Página {page}</span>
-              <button className="button-ghost" disabled={(listQuery.data?.data?.length || 0) < 20} onClick={() => setPage((p) => p + 1)}>
+              <button className="button-ghost" disabled={(listQuery.data?.data?.length || 0) < 5} onClick={() => setPage((p) => p + 1)}>
                 Próxima
               </button>
             </div>

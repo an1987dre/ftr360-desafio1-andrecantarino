@@ -67,3 +67,124 @@ E lembre-se: **tenha calma**! Enfrentar desafios faz parte do seu processo de ap
 
 Se precisar de alguma orientação ou suporte, estamos aqui com você!
 Bons estudos e boa prática! 💜
+
+---
+
+## Brev.ly — Encurtador de URLs (Projeto)
+
+### Descrição
+Aplicação Fullstack que permite criar, listar, acessar e remover links encurtados. Inclui redirecionamento automático via rota dinâmica e exportação de relatório em CSV.
+
+- Figma (referência visual): https://www.figma.com/community/file/1477335071553579816/encurtador-de-links
+- Pastas:
+  - `server/` — API (Fastify + Drizzle + Postgres) e infraestrutura (Docker)
+  - `web/` — SPA (Vite + React + TypeScript)
+
+### Regras de negócio
+- Criar link com `originalUrl` e `shortCode` válido/único.
+- Deletar link por `shortCode`.
+- Obter link por `shortCode`.
+- Redirecionar e incrementar acessos via `GET /links/:shortCode/original`.
+- Listar links com paginação.
+- Exportar CSV com colunas: original_url, short_code, access_count, created_at.
+- Exportação local: salva CSV em `server/src/uploads` e baixa no navegador.
+- Exportação S3 (opcional): preparada e ativada via `?useS3=1`.
+
+### Tecnologias (Frontend)
+- React 18 + TypeScript
+- Vite
+- React Router
+- @tanstack/react-query
+- react-hook-form + zod
+
+### Tecnologias (Backend)
+- Node.js + TypeScript
+- Fastify
+- Drizzle ORM (Postgres)
+- Postgres
+- Docker/Docker Compose
+- (Opcional) AWS S3 para exportação de CSV
+
+### Documentação da API
+Base URL (dev): `http://localhost:3333`
+
+- `GET /ping` → "pong"
+- `POST /links` — body `{ originalUrl, shortCode }`
+- `GET /links?page=1&limit=20&order=desc`
+- `GET /links/:shortCode`
+- `GET /links/:shortCode/original` — incrementa acesso e retorna `{ originalUrl }`
+- `POST /links/:shortCode/access` — incrementa acesso
+- `DELETE /links/:shortCode`
+- `GET /export/csv` — gera, salva em `server/src/uploads` e baixa o CSV
+- `GET /export/csv?useS3=1` — envia para S3 e retorna `{ url, key }`
+
+Exemplos:
+```bash
+curl http://localhost:3333/ping
+curl -X POST http://localhost:3333/links -H "Content-Type: application/json" \
+  -d '{"originalUrl":"https://globo.com","shortCode":"Ka7hpC3ccu"}'
+curl "http://localhost:3333/links?page=1&limit=20"
+curl http://localhost:3333/links/Ka7hpC3ccu/original
+curl -X DELETE http://localhost:3333/links/Ka7hpC3ccu
+curl -OJ "http://localhost:3333/export/csv"
+```
+
+### Como executar
+
+Pré-requisitos: Docker e Docker Compose.
+
+1) Subir Postgres e API
+```bash
+npm run db:up
+npm run server:build
+npm run server:migrate
+npm run server:up
+curl http://localhost:3333/ping
+```
+
+2) Frontend
+```bash
+cd web
+cp env.example .env  # VITE_BACKEND_URL=http://localhost:3333
+npm install
+npm run dev
+# http://localhost:5173
+```
+
+3) Exportar CSV (local)
+```bash
+curl -OJ "http://localhost:3333/export/csv"
+# arquivo salvo também em server/src/uploads/
+```
+
+Observação (modo local sem Docker):
+```bash
+cd server
+cp env.example .env
+npm install
+npm run db:migrate
+npm run dev
+```
+
+### Variáveis de ambiente
+Backend (`server/.env`):
+```
+PORT=3333
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/brevly
+# S3 opcional
+AWS_REGION=
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_S3_BUCKET=
+AWS_S3_PUBLIC_URL=
+```
+Frontend (`web/.env`):
+```
+VITE_FRONTEND_URL=http://localhost:5173
+VITE_BACKEND_URL=http://localhost:3333
+```
+
+### Templates / Páginas
+- Home (`/`): formulário (originalUrl, shortCode), lista, copiar/remover, baixar CSV, snackbar e modal de confirmação.
+- Redirect (`/:shortCode`): card “Redirecionando…” com link de fallback.
+- Not Found (`*`): card “404 — Link não encontrado”.

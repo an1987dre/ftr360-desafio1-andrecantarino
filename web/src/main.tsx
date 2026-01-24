@@ -14,6 +14,7 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       { index: true, element: <Home /> },
+      { path: '404', element: <NotFound /> },
       { path: ':shortCode', element: <Redirect /> },
       { path: '*', element: <NotFound /> }
     ]

@@ -206,3 +206,7 @@ VITE_BACKEND_URL=http://localhost:3333
 
 - Not Found (`*`)
   - Card “404 — Link não encontrado” com link para a Home.
+  - Desktop:
+    ![Not Found Desktop](./docs/ftr360-desafio1-andrecantarino-notfound-desktop.png)
+  - Mobile:
+    ![Not Found Mobile](./docs/ftr360-desafio1-andrecantarino-notfound-mobile.png)

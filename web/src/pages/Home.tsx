@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, Link as LinkType } from '../api/client'
 import { useMemo, useState } from 'react'
+import { backendUrl } from '../api/client'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Snackbar from '../components/Snackbar'
 
@@ -72,13 +73,8 @@ export default function Home() {
   })
 
   const exportCsv = async () => {
-    try {
-      const res = await api<{ url: string }>('/export/csv')
-      window.open(res.url, '_blank')
-      showSnack('CSV gerado com sucesso!')
-    } catch (err) {
-      showSnack((err as Error)?.message ?? 'Erro ao gerar CSV', 'error')
-    }
+    window.open(`${backendUrl}/export/csv`, '_blank')
+    showSnack('CSV gerado com sucesso!')
   }
 
   return (

@@ -27,6 +27,8 @@ services:
       AWS_S3_PUBLIC_URL: "${AWS_S3_PUBLIC_URL}"
     ports:
       - "3333:3333"
+    volumes:
+      - ./server/src/uploads:/app/src/uploads
 
 volumes:
   db_data:
